@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Dots</title>
+<meta name="description" content="A friend painted this in Mystery Dots, the kawaii colour-by-number mystery box game.">
+<style>body{font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#3d2a40;background:#fff7fb;margin:0;text-align:center}main{max-width:480px;margin:0 auto;padding:28px 20px 48px}h1{color:#c93c80;font-size:26px;margin:0 0 6px}p{margin:8px 0}canvas{display:block;margin:18px auto;width:min(86vw,400px);height:auto;image-rendering:pixelated;border-radius:14px;background:#fff;box-shadow:0 6px 24px rgba(201,60,128,.25)}canvas[hidden]{display:none}.big{font-size:64px;margin:18px 0}a.btn{display:inline-block;margin-top:14px;padding:14px 28px;border-radius:999px;background:#c93c80;color:#fff;font-weight:700;text-decoration:none}small{display:block;margin-top:22px;color:#8a7490}small a{color:#8a7490}</style></head><body><main>
+<h1>Mystery Dots</h1>
+<p id="msg">Open a mystery box, paint the numbered dots, and find out what the picture is.</p>
+<div class="big" id="big">🎁</div>
+<canvas id="cv" hidden></canvas>
+<a class="btn" id="get" href="https://play.google.com/store/apps/details?id=com.neonstrikegames.mysterydots">Get it on Google Play</a>
+<small>This page runs in your browser and collects nothing. <a href="../privacy/">Privacy policy</a></small>
+</main>
+<script>
+//DEC-START
+async function decodeFrag(h){const a=h.replace(/^#/,"").split("/");if(a[0]!="v1"||a.length<5)return null;
+const W=+a[1],H=+a[2];if(!(W>0&&H>0&&W<=256&&H<=256))return null;
+const pal={};a[3].split(",").forEach(s=>{const i=s.indexOf(":"),c=s.slice(i+1);if(i>0&&/^[0-9a-fA-F]{3,8}$/.test(c))pal[s.slice(0,i)]="#"+c});
+const b=a[4].replace(/-/g,"+").replace(/_/g,"/"),bin=atob(b+"=".repeat((4-b.length%4)%4)),u=new Uint8Array(bin.length);
+for(let i=0;i<u.length;i++)u[i]=bin.charCodeAt(i);
+const raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+const g=[];let i=0;while(i<raw.length&&g.length<W*H){const v=raw[i++];let n=0,s=0,c;do{c=raw[i++];n|=(c&127)<<s;s+=7}while(c&128);for(let k=0;k<n&&g.length<W*H;k++)g.push(v)}
+if(g.length!=W*H)return null;return{W,H,pal,g}}
+//DEC-END
+(async()=>{try{const d=await decodeFrag(location.hash);if(!d)return;const cv=document.getElementById("cv");cv.width=d.W;cv.height=d.H;
+const x=cv.getContext("2d"),im=x.createImageData(d.W,d.H);
+for(let i=0;i<d.g.length;i++){const c=d.pal[d.g[i]]||"#ffffff",n=parseInt(c.length==4?c.slice(1).replace(/./g,"$&$&"):c.slice(1,7),16);im.data[i*4]=n>>16&255;im.data[i*4+1]=n>>8&255;im.data[i*4+2]=n&255;im.data[i*4+3]=255}
+x.putImageData(im,0,0);cv.hidden=false;document.getElementById("big").hidden=true;document.getElementById("msg").textContent="A friend painted this in Mystery Dots! Want to find your own?"}catch(e){}})();
+</script></body></html>
