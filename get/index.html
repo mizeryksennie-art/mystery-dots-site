@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Dots</title>
+<meta name="apple-itunes-app" content="app-id=6842303842"><meta name="robots" content="noindex"><link rel="stylesheet" href="../style.css"></head><body><main>
+<img class="icon" src="../img/icon.png" alt=""><h1>Mystery Dots</h1><p><a id="go" href="../">Open</a></p></main>
+<script src="../links.js"></script><script>
+/* Smart link: /get/?c=<source> -> App Store on iPhone/iPad, Google Play on Android once public, else the home page. */
+(function(){var c=MD.src("get"),os=MD.os(),u;if(os=="ios")u=MD.ios(c);else if(os=="android"&&MD.PLAY_LIVE)u=MD.play(c);else u="../?c="+encodeURIComponent(c)+(location.search.indexOf("lang=")>0?"&lang="+(MD.zh()?"zh":"en"):"");document.getElementById("go").href=u;location.replace(u)})();
+</script></body></html>
